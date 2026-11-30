@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.6 — 2026-11-30
+
+### Security
+- A `human` review counts toward `record independent` only when a verified owner sign-off covers that review entry.
+  Before, anyone could pass `--human --author <name>`. Records with human-only approvals now report `independent: NO`
+  until the owner signs them. The CLI, the MCP `check_independent` tool and mission control all apply this.
+- `record` refuses secrets in `url`, `name`, `task`, `branch` and `via`, not only in prose fields.
+- A claim belongs to the whole declared writer (author, agent, model, vendor). Renewing or releasing no longer works
+  by agent name alone, and a reviewer can't then claim to build the same task.
+
+### Fixed
+- A review is judged stale by commit, not by merge order, which a skewed clock could reverse.
+- The `record` component no longer depends on `mission` in the architecture model (`lib/record-cli.js` moved to `cli`).
+
 ## Unreleased
 
 ### Added
