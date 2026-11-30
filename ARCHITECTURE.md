@@ -19,8 +19,6 @@ flowchart LR
   rail --> core
   rail --> merge-gate
   record --> core
-  record --> mission
-  record --> rail
   mcp --> core
   mcp --> rail
   mcp --> record
@@ -61,7 +59,7 @@ flowchart LR
 |---|---|---|---|---|
 | **Core mapper** | core |  | Model loading, glob mapping, renderers. | `lib/where.js` `lib/infer.js` `lib/collide.js` |
 | **Rail & BYOA logic** | core |  | Attention-rail categorisation, why each item sits where it does, runtime signal grading, agent mention. Pure: no network, no fs. | `lib/rail.js` `lib/signals.js` |
-| **Attributed record** | core |  | Append-only hash-linked log: specs, decisions, findings, corrections, reviews, claims, owner sign-offs, independent-review check. | `lib/record.js` `lib/record-cli.js` `lib/claims.js` `lib/signoff.js` `lib/review.js` `lib/component-view.js` `lib/work-state.js` |
+| **Attributed record** | core |  | Append-only hash-linked log: specs, decisions, findings, corrections, reviews, claims, owner sign-offs, independent-review check. | `lib/record.js` `lib/claims.js` `lib/signoff.js` `lib/review.js` `lib/component-view.js` `lib/work-state.js` |
 | **MCP server** | product | MCP over stdio | archwhere mcp: hand-written JSON-RPC over stdio. Read-only unless --write. No merge or shell tool. | `lib/mcp.js` |
 | **Mission control** | product | Node http · localhost | Local UI server + page, and the bridge that lets CLI agents answer board threads. | `lib/mission.js` `lib/bridge.js` `lib/gh.js` `ui/**` `lib/brief.js` |
 | **Archify compiler** | feature |  | Model → Archify IR. | `lib/archify.js` |
@@ -70,7 +68,7 @@ flowchart LR
 | **Ops & tests** | ops |  | CI and the test suite. | `.github/**` `test/**` `package.json` `package-lock.json` `.gitignore` `.gitattributes` `arch/**` |
 | **Docs** | docs |  | README, license, images. | `*.md` `LICENSE` `docs/**` |
 | **Merge & review gate** | security |  | What stands between an agent's PR and main: the live recheck before a merge, and the comparison that catches a PR weakening the map. | `lib/guard.js` `lib/merge.js` |
-| **CLI** | product |  | The archwhere command: dispatches to everything else. | `bin/**` |
+| **CLI** | product |  | The archwhere command: dispatches to everything else, including the record subcommands (lib/record-cli.js). | `bin/**` `lib/record-cli.js` |
 
 ## Process flows (dynamic views)
 

@@ -41,7 +41,6 @@
       "description": "Append-only hash-linked log: specs, decisions, findings, corrections, reviews, claims, owner sign-offs, independent-review check.",
       "paths": [
         "lib/record.js",
-        "lib/record-cli.js",
         "lib/claims.js",
         "lib/signoff.js",
         "lib/review.js",
@@ -49,9 +48,7 @@
         "lib/work-state.js"
       ],
       "deps": [
-        "core",
-        "mission",
-        "rail"
+        "core"
       ]
     },
     "mcp": {
@@ -168,9 +165,10 @@
     "cli": {
       "name": "CLI",
       "kind": "product",
-      "description": "The archwhere command: dispatches to everything else.",
+      "description": "The archwhere command: dispatches to everything else, including the record subcommands (lib/record-cli.js).",
       "paths": [
-        "bin/**"
+        "bin/**",
+        "lib/record-cli.js"
       ],
       "deps": [
         "archify",
