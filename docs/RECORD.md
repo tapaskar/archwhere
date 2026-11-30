@@ -146,7 +146,7 @@ its maker overrides the declared vendor, so `us.anthropic.claude-…` with vendo
 
 **Vendor and model are self-declared.** The check confirms what was recorded, not what ran. It catches honest
 mistakes and misrouted reviews. It can't catch an agent that lies. A model name archwhere doesn't recognise is
-compared by its declared vendor alone. A `human` reviewer is unverified unless a sign-off covers the entry.
+compared by its declared vendor alone. A `human` review counts only when a verified owner sign-off covers that review entry.
 
 archwhere does not make agents review each other. This records and checks the step; driving it is a later stage.
 

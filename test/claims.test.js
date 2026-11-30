@@ -207,14 +207,30 @@ test('reviewing one entry compares with that entry\'s author', () => {
   assert.strictEqual(check(d, { target: spec.hash }).ok, true);
 });
 
-test('a human can review an agent, but not their own work, and the note warns it is a claim', () => {
-  const r = check(reviewed({ actor: 'human', author: 'dana' }));
-  assert.strictEqual(r.ok, true);
-  assert.match(r.note, /unverified unless an owner sign-off/);
+test('an unsigned human review does not count; a verified owner sign-off on it does', () => {
+  const unsigned = check(reviewed({ actor: 'human', author: 'dana' }));
+  assert.strictEqual(unsigned.ok, false);
+  assert.ok(unsigned.reviews[0].why.some(w => /no verified owner sign-off/.test(w)));
+  assert.match(unsigned.note, /counts only with a verified owner sign-off/);
+
+  const d = reviewed({ actor: 'human', author: 'dana' });
+  const hash = R.load(d).entries.filter(e => e.type === 'review')[0].hash;
+  const off = (over = {}) => [{ target: hash, decision: 'approve', status: 'verified', ...over }];
+  const run = signoffs => V.independent(R.load(d).entries, { task: 'T-1' }, { signoffs });
+  assert.strictEqual(run(off()).ok, true);
+  assert.strictEqual(run(off({ status: 'unknown-key' })).ok, false);
+  assert.strictEqual(run(off({ decision: 'reject' })).ok, false);
+  assert.strictEqual(run(off({ target: 'other' })).ok, false);
+  // An agent reviewer is unaffected.
+  assert.strictEqual(check(reviewed()).ok, true);
+});
+
+test('a human cannot review their own work, even with a sign-off', () => {
   const d = tmp();
   const own = R.put(d, { actor: 'human', author: 'dana' }, { type: 'decision', title: 'x' });
-  R.put(d, { actor: 'human', author: 'dana' }, { type: 'review', target: own.hash, verdict: 'approve' });
-  assert.strictEqual(check(d, { target: own.hash }).ok, false);
+  const rev = R.put(d, { actor: 'human', author: 'dana' }, { type: 'review', target: own.hash, verdict: 'approve' });
+  const signoffs = [{ target: rev.hash, decision: 'approve', status: 'verified' }];
+  assert.strictEqual(V.independent(R.load(d).entries, { target: own.hash }, { signoffs }).ok, false);
 });
 
 // Both found by Kiro reviewing #17 through the bridge, and reproduced before fixing.
