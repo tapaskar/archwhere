@@ -198,6 +198,21 @@ test('a required commit must be the one reviewed', () => {
   assert.strictEqual(check(d, { task: 'T-1', commit: 'abcdef9' }).ok, false);
 });
 
+test('a skewed clock cannot make a review of the newest commit look stale, or a stale one look current', () => {
+  const d = reviewed(gpt(), 'approve', { commit: 'abcdef1' });
+  const es = R.load(d).entries;
+  const work = es.findIndex(e => e.type === 'work'), rev = es.findIndex(e => e.type === 'review');
+  // Merge order puts the review before the work it covers, as a slow clock on another clone would.
+  const swapped = es.slice(); [swapped[work], swapped[rev]] = [swapped[rev], swapped[work]];
+  assert.strictEqual(V.independent(swapped, { task: 'T-1' }).ok, true, 'same commit as the newest work');
+  assert.strictEqual(V.independent(swapped, { task: 'T-1', commit: 'abcdef1' }).ok, true);
+  // New work with another commit makes the review stale, even when the merge order hides it.
+  R.put(d, agent('b1'), { type: 'work', task: 'T-1', commit: 'abcdef2' });
+  const later = R.load(d).entries;
+  assert.strictEqual(V.independent(later, { task: 'T-1' }).ok, false);
+  assert.strictEqual(V.independent(later, { task: 'T-1', commit: 'abcdef2' }).ok, false, 'reviewed abcdef1, not abcdef2');
+});
+
 test('reviewing one entry compares with that entry\'s author', () => {
   const d = tmp();
   const spec = R.putSpec(d, agent('b1'), { name: 's', text: 'x' }).entry;
