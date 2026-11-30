@@ -52,6 +52,23 @@ test("the builder can't also review the task", () => {
   assert.throws(() => C.claim(d, agent('b1'), { task: 'T-1', role: 'reviewer' }), /can't also review/);
 });
 
+test('a claim is held by the whole declared writer, not by the agent name alone', () => {
+  const d = tmp();
+  const holder = agent('b1', 'anthropic', 'claude-x');
+  const lookalike = { ...agent('b1', 'openai', 'gpt-x'), author: 'mallory' };
+  const { claim: c } = C.claim(d, holder, { task: 'T-1', role: 'builder' });
+  assert.throws(() => C.claim(d, lookalike, { task: 'T-1', role: 'builder' }), conflict);
+  assert.throws(() => C.renew(d, lookalike, { claim_id: c.claim_id }), e => e.code === 'not-holder');
+  assert.throws(() => C.release(d, lookalike, { claim_id: c.claim_id }), e => e.code === 'not-holder');
+  assert.strictEqual(C.renew(d, holder, { claim_id: c.claim_id }).claim.status, 'active');
+});
+
+test("the reviewer can't then claim to build the same task", () => {
+  const d = tmp();
+  C.claim(d, agent('r1', 'openai', 'gpt-x'), { task: 'T-1', role: 'reviewer' });
+  assert.throws(() => C.claim(d, agent('r1', 'openai', 'gpt-x'), { task: 'T-1', role: 'builder' }), /can't also build/);
+});
+
 test('a stale claim expires, can be taken over, and its old holder is fenced out', () => {
   const d = tmp();
   const t0 = Date.now();
