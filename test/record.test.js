@@ -482,6 +482,15 @@ test('the secret gate does not cry wolf on ordinary long text', () => {
 
 // `issue` was stored raw while `pr` was checked, so a hash-valid entry could carry an object
 // there and every reader had to defend against it. Found by Kiro reviewing #17.
+test('a secret in the url, name, task, branch or via field is refused too', () => {
+  const key = 'ghp_' + 'a'.repeat(36);
+  for (const f of ['url', 'name', 'task', 'branch', 'via']) {
+    assert.throws(() => R.refuseSecrets({ title: 't', [f]: key }), e => e.code === 'secret', f);
+  }
+  assert.throws(() => R.refuseSecrets({ title: 't', url: 'https://example.com/cb?token=abcdefgh12345678' }), e => e.code === 'secret');
+  assert.doesNotThrow(() => R.refuseSecrets({ title: 't', url: 'https://example.com/issues/4', name: 'auth-spec', task: 'T-12', branch: 'feat/login' }));
+});
+
 test('issue is validated on the way in, like pr', () => {
   const d = tmp();
   const who = R.attribution({ actor: 'agent', author: 'a', agent: 'b', model: 'm', vendor: 'v' });
